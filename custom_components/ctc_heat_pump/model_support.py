@@ -38,7 +38,7 @@ GSI_COMPATIBLE_REGISTERS = frozenset(
         "return_temperature",             # 62015
         "brine_in_temperature",           # 62087
         "brine_out_temperature",          # 62097
-        "compressor_speed_rpm",           # 62193
+        "compressor_speed_rps",           # 62193
         "dhw_upper_temperature",          # 62276
         "dhw_capacity",                   # 62279
         "dhw_bottom_temperature",         # 62275
