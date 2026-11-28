@@ -137,14 +137,14 @@ class BmsSensorMappingsTest(unittest.TestCase):
             }.issubset(gsi_keys)
         )
 
-    def test_compressor_speed_is_converted_from_rps_to_rpm(self) -> None:
-        compressor_speed = self.sensors["compressor_speed_rpm"]
+    def test_compressor_speed_uses_bms_rps_value(self) -> None:
+        compressor_speed = self.sensors["compressor_speed_rps"]
         self.assertEqual(compressor_speed.address, 62193)
         self.assertEqual(compressor_speed.data_type, registers.RegisterType.UINT16)
-        self.assertEqual(compressor_speed.scale, 6.0)
-        self.assertEqual(compressor_speed.unit, "rpm")
+        self.assertEqual(compressor_speed.scale, 0.1)
+        self.assertEqual(compressor_speed.unit, "rps")
         self.assertEqual(compressor_speed.state_class, "measurement")
-        self.assertEqual(500 * compressor_speed.scale, 3000)
+        self.assertEqual(500 * compressor_speed.scale, 50)
 
         gsi_keys = {
             register.key
@@ -153,7 +153,7 @@ class BmsSensorMappingsTest(unittest.TestCase):
                 "gsi_ctc_gs",
             )
         }
-        self.assertIn("compressor_speed_rpm", gsi_keys)
+        self.assertIn("compressor_speed_rps", gsi_keys)
 
     def test_lsw_first_energy_counter_decoding(self) -> None:
         self.assertEqual(modbus.decode_uint32_lsw_first([0x3456, 0x1234]), 0x12343456)

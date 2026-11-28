@@ -27,9 +27,8 @@ compressor 1 energy counter (`62341` low word, `62342` high word) in kWh.
 Energy counters are combined from their 16-bit words and reported as
 total-increasing Home Assistant energy sensors.
 
-Compressor speed is available from BMS register `62193`, which reports RPS
-with a `0.1` factor. The integration converts this rotational speed to RPM;
-it is not electrical frequency in Hz.
+Compressor speed is available from BMS register `62193` in RPS with a `0.1`
+factor. This is rotational speed, not electrical frequency in Hz.
 
 ## Default Connection
 
