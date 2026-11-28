@@ -9,8 +9,10 @@ registers are exposed only when the BMS CSV confirms their address.
 from __future__ import annotations
 
 from collections.abc import Iterable
+from typing import TYPE_CHECKING
 
-from homeassistant.config_entries import ConfigEntry
+if TYPE_CHECKING:
+    from homeassistant.config_entries import ConfigEntry
 
 from .const import CONF_MODEL, DEFAULT_MODEL
 
@@ -42,6 +44,9 @@ GSI_COMPATIBLE_REGISTERS = frozenset(
         "dhw_setpoint_float",             # 62002
         "hp1_power_consumption",           # 62331
         "immersion_heater_power",         # 62361
+        "immersion_heater_power_status",  # 62168
+        "immersion_heater_energy",        # 62191 + 62329
+        "compressor_1_energy",            # 62341 + 62342
         "hc1_curve_point_1_outdoor",      # 61675
         "hc1_curve_point_1_supply",       # 61676
         "hc1_curve_point_2_outdoor",      # 61677

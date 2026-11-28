@@ -17,6 +17,16 @@ YAML Modbus integration and does not require external Python packages.
 - SmartGrid mode select on register `1100`
 - User-selected CTC product family recorded in the Home Assistant device info
 
+## Power and energy measurements
+
+The GSi / CTC GS register table identifies register `62331` as heat-pump 1
+power in kW with a `0.1` factor, and registers `62168` and `62361` as
+immersion-heater power readings. The integration also exposes the cumulative
+immersion-heater energy counter (`62191` low word, `62329` high word) and
+compressor 1 energy counter (`62341` low word, `62342` high word) in kWh.
+Energy counters are combined from their 16-bit words and reported as
+total-increasing Home Assistant energy sensors.
+
 ## Default Connection
 
 | Field | Default |

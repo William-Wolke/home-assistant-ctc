@@ -11,6 +11,7 @@ class RegisterType(StrEnum):
 
     INT16 = "int16"
     UINT16 = "uint16"
+    UINT32_LSW_FIRST = "uint32_lsw_first"
     FLOAT32 = "float32"
 
 
@@ -29,6 +30,7 @@ class SensorRegister:
     state_class: str | None = None
     enabled_default: bool = True
     invalid_raw_values: frozenset[int] = frozenset()
+    additional_addresses: tuple[int, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -75,6 +77,9 @@ SENSOR_REGISTERS: tuple[SensorRegister, ...] = (
     SensorRegister("dhw_setpoint_float", "DHW outlet setpoint", 62002, RegisterType.INT16, unit="°C", device_class="temperature", state_class="measurement"),
     SensorRegister("dhw_diff", "DHW diff", 65070, RegisterType.FLOAT32, count=2, unit="°C", device_class="temperature", state_class="measurement", enabled_default=False),
     SensorRegister("hp1_power_consumption", "Heat pump 1 power consumption", 62331, RegisterType.UINT16, scale=0.1, unit="kW", device_class="power", state_class="measurement"),
+    SensorRegister("immersion_heater_power_status", "Immersion heater power (BMS status)", 62168, RegisterType.INT16, scale=0.1, unit="kW", device_class="power", state_class="measurement"),
+    SensorRegister("immersion_heater_energy", "Immersion heater energy", 62191, RegisterType.UINT32_LSW_FIRST, device_class="energy", state_class="total_increasing", unit="kWh", additional_addresses=(62329,)),
+    SensorRegister("compressor_1_energy", "Compressor 1 energy", 62341, RegisterType.UINT32_LSW_FIRST, count=2, device_class="energy", state_class="total_increasing", unit="kWh"),
 )
 
 NUMBER_REGISTERS: tuple[NumberRegister, ...] = (

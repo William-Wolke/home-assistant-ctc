@@ -26,6 +26,13 @@ def decode_uint16(word: int) -> int:
     return word
 
 
+def decode_uint32_lsw_first(words: list[int]) -> int:
+    """Decode a uint32 counter stored least-significant word first."""
+    if len(words) != 2:
+        raise ValueError("A uint32 counter requires exactly two registers")
+    return words[0] | (words[1] << 16)
+
+
 def decode_float32(words: list[int]) -> float:
     """Decode big-endian float32, word order AB CD."""
     return struct.unpack(">f", struct.pack(">HH", words[0], words[1]))[0]

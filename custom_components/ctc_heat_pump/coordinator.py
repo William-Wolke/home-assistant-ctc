@@ -27,6 +27,7 @@ from .modbus import (
     decode_float32,
     decode_int16,
     decode_uint16,
+    decode_uint32_lsw_first,
 )
 from .model_support import compatible_registers, is_compatible, selected_model
 from .registers import (
@@ -126,7 +127,13 @@ class CtcDataUpdateCoordinator(DataUpdateCoordinator[CtcData]):
     def _read_sensor(self, register: SensorRegister) -> int | float | None:
         """Read a sensor register."""
         try:
-            words = self.client.read_registers(register.address, register.count)
+            if register.additional_addresses:
+                words = [
+                    self.client.read_registers(address, 1)[0]
+                    for address in (register.address, *register.additional_addresses)
+                ]
+            else:
+                words = self.client.read_registers(register.address, register.count)
         except CtcModbusError:
             return None
         value = _decode_value(register.data_type, words)
@@ -158,6 +165,8 @@ def _decode_value(data_type: RegisterType, words: list[int]) -> int | float:
         return decode_int16(words[0])
     if data_type == RegisterType.UINT16:
         return decode_uint16(words[0])
+    if data_type == RegisterType.UINT32_LSW_FIRST:
+        return decode_uint32_lsw_first(words)
     if data_type == RegisterType.FLOAT32:
         return decode_float32(words)
     raise ValueError(f"Unsupported data type: {data_type}")
