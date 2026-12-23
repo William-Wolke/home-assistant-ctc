@@ -2,10 +2,13 @@
 
 from __future__ import annotations
 
+import logging
 import socket
 import struct
 
 from .const import DEFAULT_TIMEOUT
+
+_LOGGER = logging.getLogger(__name__)
 
 
 class CtcConnectionError(Exception):
@@ -115,9 +118,42 @@ class CtcModbusClient:
                 ">HHHB",
                 response_header,
             )
+            if _LOGGER.isEnabledFor(logging.DEBUG):
+                _LOGGER.debug(
+                    "Modbus response header: request_transaction_id=%d "
+                    "function_code=0x%02X raw_header=%s "
+                    "response_transaction_id=%d protocol_id=%d length=%d "
+                    "unit_id=%d",
+                    self._transaction_id,
+                    function_code,
+                    response_header.hex(" "),
+                    transaction_id,
+                    protocol_id,
+                    length,
+                    unit_id,
+                )
             if transaction_id != self._transaction_id or protocol_id != 0:
+                _LOGGER.warning(
+                    "Invalid Modbus/TCP response header: "
+                    "request_transaction_id=%d response_transaction_id=%d "
+                    "expected_protocol_id=0 response_protocol_id=%d "
+                    "function_code=0x%02X raw_header=%s",
+                    self._transaction_id,
+                    transaction_id,
+                    protocol_id,
+                    function_code,
+                    response_header.hex(" "),
+                )
                 raise CtcModbusError("Invalid Modbus/TCP response header")
             response_pdu = self._recv_exact(length - 1)
+            if _LOGGER.isEnabledFor(logging.DEBUG):
+                _LOGGER.debug(
+                    "Modbus response PDU: request_transaction_id=%d "
+                    "function_code=0x%02X raw_pdu=%s",
+                    self._transaction_id,
+                    function_code,
+                    response_pdu.hex(" "),
+                )
         except OSError as err:
             self.close()
             raise CtcConnectionError(str(err)) from err
