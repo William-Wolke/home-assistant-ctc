@@ -61,7 +61,7 @@ SENSOR_REGISTERS: tuple[SensorRegister, ...] = (
     SensorRegister("radiator_water_temperature", "Radiator water temperature", 62006, RegisterType.INT16, scale=0.1, unit="°C", device_class="temperature", state_class="measurement"),
     SensorRegister("hc1_supply_temperature_setpoint", "HC1 supply temperature setpoint", 62007, RegisterType.INT16, scale=0.1, unit="°C", device_class="temperature", state_class="measurement"),
     SensorRegister("hc1_supply_temperature", "HC1 supply temperature", 62011, RegisterType.INT16, scale=0.1, unit="°C", device_class="temperature", state_class="measurement"),
-    SensorRegister("return_temperature", "Return temperature", 62015, RegisterType.INT16, scale=0.1, unit="°C", device_class="temperature", state_class="measurement"),
+    SensorRegister("return_temperature", "Return temperature", 62015, RegisterType.INT16, scale=0.1, unit="°C", device_class="temperature", state_class="measurement", invalid_raw_values=frozenset({9999})),
     SensorRegister("brine_in_temperature", "Heat pump 1 brine in temperature", 62087, RegisterType.INT16, scale=0.1, unit="°C", device_class="temperature", state_class="measurement"),
     SensorRegister("brine_out_temperature", "Heat pump 1 brine out temperature", 62097, RegisterType.INT16, scale=0.1, unit="°C", device_class="temperature", state_class="measurement"),
     SensorRegister("heat_pump_status", "Heat pump status", 62017, RegisterType.INT16),
