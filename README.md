@@ -43,6 +43,46 @@ Select **CTC GSi 612** (or the broader **GSi / CTC GS** family) during setup
 for a GSi 612. The selection is stored in the integration and shown in Home
 Assistant's device info; it can be changed later in the integration options.
 
+## BMS remote steering
+
+Remote steering is optional and disabled by default on the heat pump. If you
+do not use remote steering, leave it disabled and its channel assignments
+empty; the integration's other sensors and controls do not depend on it.
+
+The current **SmartGrid mode** select is the exception: it writes BMS register
+`1100`, whose bits represent virtual digital inputs `DI0` through `DI7`. To use
+the select, enable remote steering on the heat pump and assign **SmartGrid A**
+to `BMS D|6` and **SmartGrid B** to `BMS D|7`. The integration uses these
+channel masks:
+
+| Virtual input | Register `1100` value |
+| --- | ---: |
+| DI0 (`BMS D|0`) | 1 |
+| DI1 (`BMS D|1`) | 2 |
+| DI2 (`BMS D|2`) | 4 |
+| DI3 (`BMS D|3`) | 8 |
+| DI4 (`BMS D|4`) | 16 |
+| DI5 (`BMS D|5`) | 32 |
+| DI6 (`BMS D|6`) | 64 |
+| DI7 (`BMS D|7`) | 128 |
+
+These values are `2` to the channel number; simultaneous inputs are represented
+by combining their masks (for example, DI6 + DI7 = `64 + 128 = 192`). The
+current select uses `0` for Normal, `64` for SmartGrid A, `128` for SmartGrid B,
+and `192` for both.
+
+For another remote-steering control, first find the control in the heat-pump
+UI, assign it to a `BMS D|n` channel, and note the assignment. Check the CTC
+BMS code list for register `1100` ("Virtual digital in Bits") and the register
+tables for the control's writable values and model support. The channel mask
+above tells you which bit corresponds to that assignment; it does not by itself
+define what the control does when the bit is on or off. Verify that behavior
+and any allowed values on the specific heat-pump model before using it in an
+automation. The integration currently exposes only the SmartGrid A/B controls;
+other remote-steering functions are not yet implemented. See
+[`bms-codes/remote-steering.md`](bms-codes/remote-steering.md) for the collected
+UI control list.
+
 ## Curated model-specific registers
 
 The full CTC BMS guide contains far more codes than the integration should
