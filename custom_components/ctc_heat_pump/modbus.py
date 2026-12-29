@@ -5,6 +5,7 @@ from __future__ import annotations
 import logging
 import socket
 import struct
+import threading
 
 from .const import DEFAULT_TIMEOUT
 
@@ -55,16 +56,18 @@ class CtcModbusClient:
         self.port = port
         self.slave_id = slave_id
         self.timeout = timeout
+        self._request_lock = threading.RLock()
         self._socket: socket.socket | None = None
         self._transaction_id = 0
 
     def close(self) -> None:
         """Close the Modbus connection."""
-        if self._socket is not None:
-            try:
-                self._socket.close()
-            finally:
-                self._socket = None
+        with self._request_lock:
+            if self._socket is not None:
+                try:
+                    self._socket.close()
+                finally:
+                    self._socket = None
 
     def read_registers(self, address: int, count: int = 1) -> list[int]:
         """Read holding registers via FC3."""
@@ -100,6 +103,11 @@ class CtcModbusClient:
 
     def _request(self, function_code: int, payload: bytes) -> bytes:
         """Send one Modbus/TCP request and return the response payload."""
+        with self._request_lock:
+            return self._request_locked(function_code, payload)
+
+    def _request_locked(self, function_code: int, payload: bytes) -> bytes:
+        """Send a request while holding the connection lock."""
         self._transaction_id = (self._transaction_id + 1) % 0x10000
         pdu = bytes([function_code]) + payload
         header = struct.pack(
